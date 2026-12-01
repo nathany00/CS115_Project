@@ -1,138 +1,126 @@
 # CSci 115 Fall 2026: Shortest-Path
 
-## Authors
+### Submission deadline: Week 15 (12/01/2026)
 
-- Yim Hlub Nathan Yang
-- Dustin Walters
+### Project presentation: during the lab on 12/01/2026 or 12/03/2026, depending on the lab section
 
-## Contents
+### Programming language: C++
 
-- `include/` and `src/`
-  - `Terrain`: the five terrain types, their console symbols, and the move-cost table.
-  - `Map`: the terrain grid, loading from a text file, display, and graph building.
-  - `Character`: the base class and the Monkey, Bird, Fish, and Frog classes.
-  - `Graph`: a weighted directed graph stored as an adjacency matrix.
-  - `PriorityQueue`: a min-heap of vertices keyed by distance.
-  - `Dijkstra`: shortest paths from one source, plus path reconstruction.
-  - `FloydWarshall`: all-pairs shortest paths, used to check Dijkstra's results.
-  - `Game`: character placement, selection, target choice, path planning, and movement.
-  - `Console`: command handling and drawing the map.
-  - `Level`: loading level files.
-  - `main.cpp`: the entry point. It asks for a level and runs the command loop.
-- `maps/`: three terrain files (`map1.txt`, `map2.txt`, `map3.txt`).
-- `levels/`: three level files (`level1.txt`, `level2.txt`, `level3.txt`). Each one names a map and places the four characters.
-- `tests/`: test programs for each part (see Tests below).
-- `Makefile`: builds `game.exe`.
+### Group project: Yes (maximum 2 students)
 
-## Building
+## Learning outcomes:
+- Software development with C++
+- Object-oriented programming with C++
+- Data structures: arrays, lists, matrix, graph, shortest-path algorithms
+- Group project
 
-With MinGW on Windows, from the project folder in PowerShell:
+## PROJECT DEFINITION
 
-```
-mingw32-make
-```
+- The project is a 2D application where the user selects a character in the environment and a target location.
+- The view is from the top, where a map is displayed. The map is represented by a matrix where each cell contains an image corresponding to a type of terrain.
+- The character moves cell by cell toward the target location using the shortest path.
+- There are multiple types of characters on the map:
+  1. The monkey, which can only walk. It cannot go in the water or cross high mountains.
+  2. The bird, which can fly over mountains but cannot go in the desert.
+  3. The fish, which must stay in the water.
+  4. The frog, which can go everywhere except the mountains and the desert.
 
-This builds `game.exe` with `-Wall -Wextra -std=c++11`. To rebuild from scratch:
+- Rule 1: The monkey, bird, fish, and frog cannot be on the same cell on the map.
 
-```
-mingw32-make clean
-mingw32-make
-```
+- The environment is represented as a matrix. It contains five types of cells:
+  1) High mountain
+  2) Plain
+  3) Forest
+  4) Desert
+  5) Ocean
+  You need 5 different tiles to represent these blocks on the map.
 
-## Running
+- Rule 2: With the terrain, the character can take more time to move from one vertex to another vertex in the graph.
 
-```
-.\game.exe
-```
+- The terrain (the map) can be loaded from a text file, where characters represent the different elements to be displayed on the map.
+- You will provide 3 different terrains.
 
-The program asks for a level: type `1`, `2`, or `3`.
+## CONTROLS
 
-## Controls
+- Select the character in the console by providing its coordinate or its name.
+- Select the coordinate of a target. The character then moves toward the target.
+  - Press the space bar to make the character move toward the target.
+  - You may change the color of each cell that should be visited, to highlight the path that will be taken.
 
-The map prints with row 0 at the top and column 0 at the left. Type one command per line:
+## EXAMPLE COST FOR THE EDGES
 
-- `select monkey`, `select bird`, `select fish`, or `select frog` selects a character by name.
-- `select <row> <col>` selects the character standing at that cell.
-- `target <row> <col>` sets the target and plans the shortest path for the selected character. The path is shown with `*` on each cell still ahead. Cells held by other characters are avoided, and a target that can't be reached is reported as an error.
-- Press Enter on an empty line, or type `step`, to move the selected character one cell along the path.
-- `quit` exits the program.
+Row: From, Column: To
 
-Enter is used instead of the space bar so the program works in any console.
+| From / To     | High Mountain | Plain | Forest | Desert | Ocean |
+| ------------- |:-------------:|:-----:|:------:|:------:|:-----:|
+| High Mountain |      2        |   1   |    1   |    1   |   10  |
+| Plain         |      5        |   1   |    3   |    2   |    2  |
+| Forest        |      6        |   2   |    3   |    2   |    5  |
+| Desert        |     10        |   2   |    3   |    2   |    3  |
+| Ocean         |     10        |   3   |    3   |    3   |    1  |
 
-## Map symbols
+The cost matrix can be adjusted so it works for each character.
+Example: it costs 10 points to go from a high mountain to the ocean.
 
-| Symbol | Meaning |
-|---|---|
-| `M` `B` `F` `G` | Monkey, bird, fish, frog |
-| `^` | High mountain |
-| (space) | Plain |
-| `"` | Forest |
-| `.` | Desert |
-| `~` | Ocean |
-| `*` | Remaining cells of the planned path |
+## DISPLAY IN THE CONSOLE
 
-## Characters
+- Monkey: M
+- Bird: B
+- Fish: F
+- Frog: G
 
-| Character | Can enter |
-|---|---|
-| Monkey | Plain, forest, desert (not mountain or ocean) |
-| Bird | Everything except desert |
-| Fish | Ocean only |
-| Frog | Everything except mountain and desert |
+Terrain:
+1. High mountain: ^ (caret)
+2. Desert: . (period)
+3. Forest: " (double quotes)
+4. Plain: (space)
+5. Water: ~ (tilde)
 
-## Movement costs
+## CODE CONSTRAINT
 
-Moving from one terrain to a neighbouring terrain costs the value in this table (row is the terrain you leave, column is the terrain you enter):
+Your code must not contain any break or continue inside loops.
 
-| From \ To | High Mountain | Plain | Forest | Desert | Ocean |
-|---|---|---|---|---|---|
-| High Mountain | 2 | 1 | 1 | 1 | 10 |
-| Plain | 5 | 1 | 3 | 2 | 2 |
-| Forest | 6 | 2 | 3 | 2 | 5 |
-| Desert | 10 | 2 | 3 | 2 | 3 |
-| Ocean | 10 | 3 | 3 | 3 | 1 |
+## PROVISIONAL RUBRIC / MARKING SCHEME
 
-Characters move up, down, left, and right, one cell at a time.
+1. The project is submitted with a readme file that explains what it contains, who did the project, and how to use the files.
+2. The project compiles.
+3. The project is commented (e.g., a header comment on each function).
+4. The project runs, and it is possible to test the application.
+5. Programming:
+   1. The project works as it should.
+   2. The project contains classes:
+      - A class Map for the map
+      - A class Character (for the monkey, bird, fish, and frog)
+   3. Main functions:
+      - Display a maze based on the values from a matrix
+      - Load a terrain from a text file
+      - Shortest-path functions to move a character to a target destination:
+        - Implementation of a data structure for a graph
+        - Implementation of a priority queue
+        - Algorithm for the shortest path (Dijkstra)
+      - User control to select a character and move it to a destination
+6. A 1-page report explaining how to use the application.
+7. Effort in creating the map to show how the characters move.
+8. Possibility of selecting different maps.
+9. Possibility of loading levels from a file.
+10. Ability to explain the project during the presentation (not optional). All students must be present during the presentation.
 
-## Map files
+---
 
-A map file holds one row of terrain symbols per line, all rows the same length. Use the symbols in the table above. Each file ends with a newline.
+### README OUTLINE (DRAFT)
 
-## Level files
+The rubric (items 1 and 6) asks for a readme that covers these three things:
 
-A level file has a `map` line, then one line for each of the four characters. The map path is relative to the project folder.
+1. What the project contains
+   - List of source files and what each one does (Map, Character, graph, priority queue, Dijkstra, main, etc.)
+   - Terrain/level files included (the 3 terrains, plus any level files)
 
-```
-map maps/map1.txt
-monkey 1 1
-bird 1 0
-fish 3 3
-frog 2 1
-```
+2. Who did the project
+   - Both group members' names
 
-- Each name (`monkey`, `bird`, `fish`, `frog`) must appear exactly once, with a row and a column.
-- Blank lines are ignored.
-- The program reports a malformed level with its line number, for example `error: line 2: unknown name 'dragon'`.
-
-## Tests
-
-Each test program prints `PASS` or `FAIL` for each check and exits with 0 if all checks pass. Build one with its source files, for example:
-
-```
-g++ -Wall -Wextra -std=c++11 -Iinclude tests/pathTest.cpp src/Game.cpp src/Dijkstra.cpp src/PriorityQueue.cpp src/Map.cpp src/Character.cpp src/Terrain.cpp src/Graph.cpp -o path_test.exe
-.\path_test.exe
-```
-
-| Test | Covers |
-|---|---|
-| `terrainTest.cpp` | Terrain symbols |
-| `mapTest.cpp`, `loadTest.cpp`, `displayTest.cpp`, `mapFilesTest.cpp` | Map size, tiles, loading, and display matching the files |
-| `graphTest.cpp`, `buildGraphTest.cpp` | Graph edges and building a character's graph |
-| `priorityQueueTest.cpp` | Priority queue order and decrease-key |
-| `dijkstraTest.cpp`, `lab11Test.cpp` | Shortest paths, unreachable vertices, and the lab 11 example |
-| `crossCheckTest.cpp` | Dijkstra matches Floyd-Warshall on random graphs |
-| `characterTest.cpp` | Character symbols, entry rules, and move costs |
-| `gameTest.cpp`, `pathTest.cpp` | Placement, selection, target rules, planning, and movement |
-| `highlightTest.cpp`, `consoleTest.cpp` | Path highlighting and the command handler |
-| `levelTest.cpp` | Level file loading and malformed-file errors |
-| `routeTest.cpp` | A full route on each level |
+3. How to use the files
+   - How to compile (exact command or steps)
+   - How to run the program
+   - Controls: selecting a character by coordinate or name, choosing a target, pressing space to move
+   - How to choose a different map or load a level file
+   - Note that the 1-page usage report has the detailed walkthrough
